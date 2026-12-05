@@ -306,6 +306,11 @@ The PyPI JSON API returned 404 for `bank-rules` when checked on 2026-12-05
 (https://pypi.org/pypi/bank-rules/json), so the distribution name is `bank-rules`. Nothing
 is published there yet.
 
+## Related projects
+
+- [receipt-cat](https://github.com/chasebuilds/receipt-cat): bank and card transaction categorizer without an LLM
+- [ledger-recon](https://github.com/chasebuilds/ledger-recon): bank statement vs ledger reconciliation
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
