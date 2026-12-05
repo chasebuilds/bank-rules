@@ -1,0 +1,161 @@
+# Demo rules for a made-up design studio. Every merchant here is invented.
+# Priority: higher runs first; ties run in file order. First match wins.
+# This file has deliberate mistakes so `bank-rules lint` has something to find.
+
+[settings]
+uncategorized_account = "Uncategorized"
+transfer_account = "Transfers in transit"
+
+[aliases]
+"PXLFORGE" = "PIXELFORGE SOFTWARE"
+
+[csv]
+date = "Posted Date"
+date_format = "%m/%d/%Y"
+account_name = "Operating Checking"
+
+[[rules]]
+id = "client-payments"
+name = "Client receipts by ACH"
+priority = 90
+when = { all = [ { payee_in = ["BLUEJAY STUDIO", "ORCHARD LANE DESIGN"] }, { sign = "credit" } ] }
+then = { category = "4000 Design Revenue", class = "Client work" }
+
+[[rules]]
+id = "owner-transfer-savings"
+priority = 90
+when = { all = [ { description_contains = "TRANSFER TO SAVINGS" } ] }
+then = { transfer = true, transfer_account = "1020 Reserve Savings" }
+
+[[rules]]
+id = "card-payment"
+priority = 90
+when = { any = [ { description_contains = "PAYMENT TO BUSINESS CARD" }, { description_contains = "PAYMENT THANK YOU" } ] }
+then = { transfer = true, transfer_account = "2100 Business Card Payable" }
+
+[[rules]]
+id = "rent"
+priority = 80
+when = { all = [ { payee_contains = "HARBORVIEW PROPERTIES" }, { day_of_month_between = [1, 5] } ] }
+then = { category = "6200 Rent", location = "Riverton studio" }
+
+[[rules]]
+id = "loan-payment"
+name = "Equipment loan: fixed interest, rest is principal"
+priority = 80
+when = { payee_contains = "CEDAR BANK LOAN" }
+then = { split = [ { category = "7100 Interest Expense", amount = 112.50 }, { category = "2600 Equipment Loan", remainder = true } ] }
+
+[[rules]]
+id = "utilities-shared"
+name = "Electric bill shared between studio and print room"
+priority = 80
+when = { payee_contains = "LUMEN ELECTRIC" }
+then = { split = [ { category = "6300 Utilities", percent = 70, class = "Studio" }, { category = "6300 Utilities", percent = 30, class = "Print room" } ] }
+
+[[rules]]
+id = "coffee"
+priority = 70
+when = { all = [ { payee_contains = "BREWHAUS" }, { sign = "debit" } ] }
+then = { category = "6410 Meals: Coffee", class = "Admin" }
+
+[[rules]]
+id = "software"
+priority = 70
+when = { payee_is = "PIXELFORGE SOFTWARE" }
+then = { category = "6600 Software", tags = ["subscription"] }
+
+[[rules]]
+id = "hosting"
+priority = 70
+when = { payee_contains = "CLOUDNINE" }
+then = { category = "6600 Software", tags = ["subscription"] }
+
+[[rules]]
+id = "office-supplies"
+priority = 60
+when = { payee_contains = "STAPLEX" }
+then = { category = "6100 Office Supplies" }
+
+# Mistake: meant to catch big Staplex purchases as equipment, but it sits below
+# office-supplies, so it can never fire (structural shadowing).
+[[rules]]
+id = "staplex-equipment"
+priority = 50
+when = { all = [ { payee_contains = "STAPLEX OFFICE" }, { amount_lte = -500 } ] }
+then = { category = "1500 Equipment", review = true, review_reason = "Capitalize?" }
+
+[[rules]]
+id = "hardware"
+priority = 60
+when = { payee_contains = "HOLLOWAY HARDWARE" }
+then = { category = "6150 Repairs and Maintenance" }
+
+# Mistake: same priority as hardware, different action; large Holloway purchases on
+# checking match both (conflict seen on the sample, not provable from the text).
+[[rules]]
+id = "large-checking-purchase"
+priority = 60
+when = { all = [ { account_equals = "Operating Checking" }, { amount_lte = -500 }, { description_contains = "PURCHASE" } ] }
+then = { category = "1500 Equipment", review = true, review_reason = "Large card purchase on checking" }
+
+[[rules]]
+id = "fuel-generic"
+priority = 50
+when = { payee_contains = "FUEL" }
+then = { category = "6500 Vehicle Expense" }
+
+# Mistake: same priority as fuel-generic, different category, and its condition implies
+# fuel-generic's (QUICKFUEL contains FUEL): a structural conflict that also never fires.
+[[rules]]
+id = "quickfuel"
+priority = 50
+when = { payee_equals = "QUICKFUEL" }
+then = { category = "6510 Vehicle: Fuel" }
+
+[[rules]]
+id = "insurance"
+priority = 50
+when = { payee_contains = "HARBOR LIGHT INSURANCE" }
+then = { category = "6700 Insurance" }
+
+[[rules]]
+id = "bank-fees"
+priority = 50
+when = { any = [ { description_contains = "SERVICE FEE" }, { description_contains = "WIRE FEE" } ] }
+then = { category = "6900 Bank Fees" }
+
+[[rules]]
+id = "rideshare"
+priority = 50
+when = { payee_contains = "METROCAB" }
+then = { category = "6520 Travel: Local", class = "Client work" }
+
+# Mistake: written for small card purchases, but every one of them is coffee, which
+# runs first. Shadowed on the sample only; the text alone does not prove it.
+[[rules]]
+id = "small-card-misc"
+priority = 20
+when = { all = [ { account_equals = "Credit card x4821" }, { amount_between = [-12, -0.01] } ] }
+then = { category = "6990 Miscellaneous" }
+
+# Dead: no FAXLINE transactions in this data.
+[[rules]]
+id = "fax-service"
+priority = 40
+when = { payee_contains = "FAXLINE" }
+then = { category = "6310 Telephone" }
+
+# Unsatisfiable: a deposit (credit) can never be below -100.
+[[rules]]
+id = "refund-check"
+priority = 40
+when = { all = [ { sign = "credit" }, { amount_lt = -100 } ] }
+then = { category = "4900 Refunds", review = true }
+
+[[rules]]
+id = "large-unknown"
+name = "Flag any large outflow nothing else caught"
+priority = 1
+when = { amount_lte = -1000 }
+then = { review = true, review_reason = "Large outflow with no rule" }

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Rules Report</title>
+<style>
+:root {
+  --wall: #cdb9a3; --wall-2: #e9ddcf; --wood: #6b4a33; --wood-2: #8a6447; --floor: #b89a80; --glow: #fff6e6; --leaf: #6f7f52; --sofa-1: #4a3a30; --sofa-2: #2c221c;
+  --paper: #f7f0e2; --rule-line: rgba(80, 110, 150, .35);
+  --ink: #2a2019; --ink-2: rgba(42, 32, 25, .66); --ink-3: rgba(42, 32, 25, .42);
+  --glass: rgba(255, 250, 244, .20); --glass-edge: rgba(255, 255, 255, .55); --card: rgba(255, 252, 248, .52); --card-hi: rgba(255, 255, 255, .78); --solidcard: rgba(255, 252, 248, .86);
+  --shadow: rgba(70, 40, 20, .22);
+  --me: #e2583a; --good: #1a7f5f; --good-bg: rgba(31, 154, 114, .14); --bad: #b83f27; --bad-bg: rgba(226, 88, 58, .14); --warn: #94590c; --warn-bg: rgba(200, 130, 20, .15);
+  --solid: #2a2019; --solid-fg: #fbf5ee; --orb-hi: #fff; --orb-lo: #3f6532;
+  --f-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; --f-num: "Cascadia Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --r-lg: 28px; --r-md: 18px; --r-pill: 999px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --wall: #2a1f19; --wall-2: #3b2c22; --wood: #1d140e; --wood-2: #33241a; --floor: #241a14; --glow: #ffb867; --leaf: #2f3a24; --paper: #4a3d2f; --rule-line: rgba(160, 190, 230, .22);
+  --ink: #f6ece2; --ink-2: rgba(246, 236, 226, .70); --ink-3: rgba(246, 236, 226, .45);
+  --glass: rgba(34, 24, 18, .32); --glass-edge: rgba(255, 255, 255, .14); --card: rgba(48, 36, 28, .55); --card-hi: rgba(70, 54, 42, .75); --solidcard: rgba(40, 30, 23, .90);
+  --shadow: rgba(0, 0, 0, .45); --me: #ff7a55; --good: #4fd1a1; --good-bg: rgba(79, 209, 161, .14); --bad: #ff8a6a; --bad-bg: rgba(255, 122, 85, .16); --warn: #f0b45a; --warn-bg: rgba(240, 180, 90, .15);
+  --solid: #f6ece2; --solid-fg: #2a2019; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --wall: #2a1f19; --wall-2: #3b2c22; --wood: #1d140e; --wood-2: #33241a; --floor: #241a14; --glow: #ffb867; --leaf: #2f3a24; --paper: #4a3d2f; --rule-line: rgba(160, 190, 230, .22);
+  --ink: #f6ece2; --ink-2: rgba(246, 236, 226, .70); --ink-3: rgba(246, 236, 226, .45);
+  --glass: rgba(34, 24, 18, .32); --glass-edge: rgba(255, 255, 255, .14); --card: rgba(48, 36, 28, .55); --card-hi: rgba(70, 54, 42, .75); --solidcard: rgba(40, 30, 23, .90);
+  --shadow: rgba(0, 0, 0, .45); --me: #ff7a55; --good: #4fd1a1; --good-bg: rgba(79, 209, 161, .14); --bad: #ff8a6a; --bad-bg: rgba(255, 122, 85, .16); --warn: #f0b45a; --warn-bg: rgba(240, 180, 90, .15);
+  --solid: #f6ece2; --solid-fg: #2a2019; color-scheme: dark }
+
+* { box-sizing: border-box }
+html, body { min-height: 100%; margin: 0 }
+body { background: var(--wall); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+
+.room { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: radial-gradient(60% 50% at 78% 18%, var(--glow), transparent 70%), linear-gradient(180deg, var(--wall-2) 0%, var(--wall) 62%, var(--floor) 62.2%, var(--floor) 100%) }
+.room i { position: absolute; display: block }
+.room .panel { left: 0; top: 0; width: 13%; height: 70%; background: repeating-linear-gradient(90deg, var(--wood) 0 18px, var(--wood-2) 18px 22px) }
+.room .shelf { right: 6%; top: 8%; width: 30%; height: 46%; border-radius: 6px; background: linear-gradient(180deg, var(--wood-2), var(--wood)); box-shadow: inset 0 -14px 0 rgba(0,0,0,.18) }
+.room .window { right: 9%; top: 11%; width: 24%; height: 34%; border-radius: 4px; background: linear-gradient(160deg, var(--glow), var(--wall-2)); opacity: .9 }
+.room .sofa { left: -4%; bottom: 8%; width: 34%; height: 22%; border-radius: 40px 40px 12px 12px; background: linear-gradient(180deg, var(--sofa-1), var(--sofa-2)) }
+.room .lamp { left: 26%; top: 18%; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, var(--glow) 0%, transparent 65%) }
+.room .table { left: 40%; bottom: 4%; width: 26%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, var(--wood-2), var(--wood) 70%, transparent 72%) }
+/* Subject object: an open ledger book leaning on the floor, ruled like a cash book */
+.room .ledger { right: 3%; bottom: 10%; width: 190px; height: 130px; border-radius: 6px; transform: rotate(-6deg);
+  background: linear-gradient(90deg, transparent 49%, rgba(0,0,0,.18) 50%, transparent 51%), linear-gradient(90deg, transparent 22%, rgba(200,70,50,.45) 22.5%, transparent 23.5%, transparent 72%, rgba(200,70,50,.45) 72.5%, transparent 73.5%), repeating-linear-gradient(180deg, var(--paper) 0 11px, var(--rule-line) 11px 12px);
+  box-shadow: 0 18px 30px -12px var(--shadow), inset 0 0 0 3px var(--wood-2) }
+
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-edge), 0 24px 60px -20px var(--shadow) }
+.card { background: var(--card); border: 1px solid var(--glass-edge); border-radius: var(--r-md); box-shadow: inset 0 1px 0 var(--glass-edge);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), background .25s }
+.card.lift:hover { transform: translateY(-4px); background: var(--card-hi) }
+.card.solid-read { background: var(--solidcard) }
+
+.app { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+  padding-block: 18px 110px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+
+.bar { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: var(--r-pill) }
+.who { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13px; white-space: nowrap }
+.who b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--solid-fg); font-size: 11px; letter-spacing: .04em }
+.mid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; max-width: 460px; margin: 0 auto; padding: 7px 14px; border-radius: var(--r-pill); background: var(--card); font-size: 13px; color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.mid .orb { flex: none; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--orb-hi), var(--me) 55%, var(--orb-lo)) }
+.chip { font-size: 12px; padding: 6px 12px; border-radius: var(--r-pill); background: var(--card); white-space: nowrap; color: var(--ink-2) }
+.theme-btn { font: inherit; font-size: 12px; font-weight: 500; color: var(--ink); background: var(--card); border: 1px solid var(--glass-edge); border-radius: var(--r-pill); padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.theme-btn:hover { background: var(--card-hi) }
+.theme-btn svg { width: 14px; height: 14px }
+
+.stage { border-radius: var(--r-lg); padding: clamp(18px, 3vw, 30px); min-height: 60vh }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px }
+h1 { margin: 0; font-size: clamp(24px, 3.4vw, 32px); font-weight: 600; letter-spacing: -.025em; text-wrap: balance }
+.sub { margin: 4px 0 0; color: var(--ink-2); max-width: 70ch }
+.tag { font-family: var(--f-num); font-size: 11px; padding: 7px 12px; border-radius: var(--r-pill); background: var(--solid); color: var(--solid-fg); white-space: nowrap }
+
+.view { animation: unfrost .45s cubic-bezier(.2,.8,.2,1) both; display: flex; flex-direction: column; gap: 14px }
+@keyframes unfrost { from { filter: blur(14px); opacity: .25; transform: scale(.985) } to { filter: none; opacity: 1; transform: none } }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.tile .lbl { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 6px }
+.tile .big { font-size: 30px; font-weight: 500 }
+.tile .big small { font-size: 16px; opacity: .55 }
+.tile.solid { background: var(--solid); color: var(--solid-fg); border-color: transparent }
+.tile.solid .lbl, .tile.solid .note { color: inherit; opacity: .78 }
+.note { font-size: 12px; color: var(--ink-2) }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); width: fit-content; white-space: nowrap }
+.pill.good { background: var(--good-bg); color: var(--good) }
+.pill.bad { background: var(--bad-bg); color: var(--bad) }
+.pill.warn { background: var(--warn-bg); color: var(--warn) }
+.pill.flat { background: var(--card); color: var(--ink-2) }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px }
+.panel-card { padding: 18px 20px; min-width: 0 }
+.panel-card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.panel-card p { margin: 0 0 10px; max-width: 72ch }
+.panel-card p:last-child { margin-bottom: 0 }
+.row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 14px }
+.row-head h2 { margin: 0 }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend .sw { width: 14px; height: 8px; border-radius: 3px; background: var(--c) }
+.legend .tk { width: 2px; height: 12px; border-radius: 1px; background: var(--ink) }
+
+.fc { display: grid; grid-template-columns: minmax(130px, 220px) minmax(0, 1fr) auto; column-gap: 14px; row-gap: 4px; align-items: center }
+.fc .row { display: contents }
+.fc .name { font-size: 13px; padding: 4px 0; min-width: 0; overflow-wrap: anywhere }
+.fc .name small { display: block; font-size: 11px; color: var(--ink-3) }
+.fc .row:hover .name, .fc .row:focus-visible .name { color: var(--me) }
+.fc .row:focus-visible { outline: none }
+.ftrack { position: relative; height: 26px; border-radius: 6px }
+.fc .row:hover .ftrack, .fc .row:focus-visible .ftrack { background: var(--card) }
+.ftrack::before { content: ""; position: absolute; inset: 11px 0 auto; height: 4px; background: var(--ink-3); opacity: .25; border-radius: 4px }
+.ftrack .fill { position: absolute; left: 0; top: 7px; height: 12px; border-radius: 0 4px 4px 0; background: var(--c) }
+.ftrack .base { position: absolute; top: 2px; width: 3px; height: 22px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--card-hi) }
+.fc .val { font-size: 12px; white-space: nowrap; text-align: right }
+.axis { position: relative; height: 16px; font-size: 10.5px; color: var(--ink-3); margin-top: 4px }
+.axis span { position: absolute; transform: translateX(-50%) }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px }
+th { text-align: left; font-weight: 500; color: var(--ink-2); font-size: 12px; padding: 0 10px 10px; white-space: nowrap }
+td { padding: 9px 10px; border-top: 1px solid var(--glass-edge); vertical-align: top }
+tbody tr:hover td { background: var(--card) }
+td.n, th.n { text-align: right; white-space: nowrap }
+td.wrap { overflow-wrap: anywhere; min-width: 160px }
+.scroll { overflow-x: auto }
+.scroll table { min-width: 520px }
+.muted { color: var(--ink-3) }
+.mono { font-family: var(--f-num); font-size: 12px }
+
+.stack { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.todo { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px }
+.todo li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline }
+.findings { display: flex; flex-direction: column; gap: 10px }
+.finding { padding: 14px 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start }
+.finding .kind { font-weight: 600; font-size: 13px }
+.finding .kind b { font-weight: 600; text-transform: capitalize }
+.finding .msg { grid-column: 2; margin: 0; color: var(--ink); overflow-wrap: anywhere }
+.finding .meta { grid-column: 2; font-size: 11.5px; color: var(--ink-2) }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px }
+.toolbar input { font: inherit; color: var(--ink); background: var(--card-hi); border: 1px solid var(--glass-edge); border-radius: var(--r-pill); padding: 8px 14px; min-width: min(280px, 100%); flex: 1 }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-pill); background: var(--card) }
+.seg button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; border-radius: var(--r-pill); cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--card-hi); color: var(--ink); box-shadow: 0 3px 10px -6px var(--shadow) }
+pre { margin: 0; font: 12px/1.55 var(--f-num); overflow-x: auto; white-space: pre; padding: 12px 14px; border-radius: 12px; background: var(--card-hi) }
+.copy { font: inherit; font-size: 12px; border: 1px solid var(--glass-edge); background: var(--card-hi); color: var(--ink); padding: 5px 12px; border-radius: var(--r-pill); cursor: pointer }
+.copy.done { background: var(--good-bg); color: var(--good) }
+.hint { font-size: 11.5px; color: var(--ink-3); margin-top: 12px }
+.empty { padding: 26px; text-align: center; color: var(--ink-2) }
+
+[data-tip], [data-f] { cursor: help }
+.i { flex: none; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 10px; font-weight: 700; line-height: 1;
+  border: 1px solid currentColor; opacity: .7; font-family: var(--f-ui) }
+.i:hover, .i:focus-visible { opacity: 1 }
+.tip { position: fixed; z-index: 30; left: 0; top: 0; max-width: min(320px, calc(100vw - 24px)); padding: 11px 13px; border-radius: 14px;
+  background: var(--solid); color: var(--solid-fg); font-size: 12.5px; line-height: 1.5; box-shadow: 0 14px 34px -10px var(--shadow);
+  pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s }
+.tip.on { opacity: 1; transform: none }
+.tip .t { display: block; font-weight: 600; margin-bottom: 3px }
+.tip .r { display: flex; justify-content: space-between; gap: 14px }
+.tip .v { font-family: var(--f-num); font-variant-numeric: tabular-nums }
+.tip hr { border: 0; border-top: 1px solid currentColor; opacity: .2; margin: 7px 0 }
+
+.dock { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 4px; padding: 6px; border-radius: var(--r-pill); max-width: calc(100vw - 24px); overflow-x: auto }
+.dock button { font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2); background: transparent; border: 0; padding: 9px 15px; border-radius: var(--r-pill); cursor: pointer; transition: background .2s, color .2s; white-space: nowrap }
+.dock button:hover { color: var(--ink) }
+.dock button[aria-current="page"] { background: var(--card-hi); color: var(--ink); box-shadow: 0 4px 14px -6px var(--shadow) }
+button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid var(--me); outline-offset: 2px }
+
+@media (prefers-reduced-motion: reduce) { .view { animation: none } .card, .tip, .dock button { transition: none } .card.lift:hover { transform: none } }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } .bar .chip { display: none } .room .ledger { display: none } }
+@media (max-width: 520px) {
+  .who span { display: none }
+  .fc { grid-template-columns: minmax(0, 1fr) auto }
+  .fc .name { grid-column: 1 / -1; margin-top: 6px }
+  .tile .big { font-size: 24px }
+  .dock button { padding: 9px 11px; font-size: 12.5px }
+  .finding { grid-template-columns: 1fr } .finding .msg, .finding .meta { grid-column: 1 }
+}
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"><i class="panel"></i><i class="shelf"></i><i class="window"></i><i class="lamp"></i><i class="sofa"></i><i class="ledger"></i><i class="table"></i></div>
+
+<div class="app">
+  <header class="bar glass">
+    <div class="who" data-tip="who" tabindex="0"><b>BR</b><span>bank-rules</span></div>
+    <div class="mid"><span class="orb" aria-hidden="true"></span><span id="headline"></span></div>
+    <span class="chip" data-tip="data" tabindex="0" id="datachip"></span>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch light or dark theme"></button>
+  </header>
+  <main class="stage glass" id="stage"></main>
+</div>
+
+<nav class="dock glass" aria-label="Views" id="dock"></nav>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const stage = document.getElementById("stage"), tip = document.getElementById("tip");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const money = v => { const n = Number(v); return (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) };
+const pct = v => Number(v).toFixed(1) + "%";
+const info = key => `<span class="i" data-tip="${key}" tabindex="0" aria-label="What does this mean?">?</span>`;
+const C = DATA.coverage;
+
+const TIPS = {
+  who: `<span class="t">bank-rules</span>A rule engine that categorizes bank feed lines for bookkeepers, checks the rules for conflicts, and shows what a rule change would move. Portfolio project, not accounting advice.`,
+  data: `<span class="t">Where the numbers come from</span>${esc(DATA.source_note)}`,
+  cov: `<span class="t">Coverage</span>Share of transactions that a rule gave a category, split or transfer. Rules that only flag or rename do not count.`,
+  dollars: `<span class="t">Dollar coverage</span>Absolute dollars on categorized lines divided by absolute dollars on all lines. Money in and money out both count as positive.`,
+  conflict: `<span class="t">Conflict</span>Two rules at the same priority that do different things and can match the same transaction. File order picks the winner, which is easy to break by reordering.`,
+  shadow: `<span class="t">Shadowed</span>A rule that can never fire because a rule that runs earlier always matches first. Structural means proved from the conditions; sample means seen on this data.`,
+  dead: `<span class="t">Dead</span>A rule that matched nothing in this sample, or whose conditions contradict each other so it can never match.`,
+  acct: `<span class="t">By account</span>Bar: share of dollars categorized. Dark tick: share of transactions categorized. A bar short of its tick means the uncategorized lines are the large ones.`,
+  version: `<span class="t">Rule version</span>Short SHA-256 of the rule's id, priority, conditions and actions. The audit log stores it with every categorization, so you can tell which edit of a rule produced a line.`,
+  basis: `<span class="t">Basis</span>structural: proved from the rule text, holds for any data. sample: observed on the transactions in this run.`,
+  suggest: `<span class="t">Suggestions</span>Uncategorized lines grouped by cleaned payee. The category guess comes from words shared with payees that are already categorized, then from a small keyword list. Always review before adding.`,
+  diff: `<span class="t">Dry-run diff</span>Old and new rules run over the same transactions. Only lines whose books outcome changes are listed; net change is new minus old per category, signed as in the bank feed.`
+};
+
+function tile(label, big, note, cls, tipKey) {
+  return `<div class="card lift tile ${cls || ""}"><span class="lbl">${label}${tipKey ? " " + info(tipKey) : ""}</span><span class="big num">${big}</span>${note}</div>`;
+}
+
+function accountChart() {
+  return `<div class="fc">${DATA.accounts.map((a, i) => `<div class="row" data-f="acct:${i}" tabindex="0" aria-label="${esc(a.name)}: ${pct(a.pct_amount)} of dollars categorized">
+      <div class="name">${esc(a.name)}<small>${a.categorized} of ${a.transactions} lines</small></div>
+      <div class="ftrack"><i class="fill" style="width:${a.pct_amount}%;--c:${a.pct_amount >= 90 ? "var(--good)" : a.pct_amount >= 70 ? "var(--warn)" : "var(--me)"}"></i><i class="base" style="left:${a.pct_transactions}%"></i></div>
+      <div class="val num">${pct(a.pct_amount)} <span class="muted">vs ${pct(a.pct_transactions)}</span></div></div>`).join("")}
+    <div></div><div class="axis">${[0, 25, 50, 75, 100].map(t => `<span class="num" style="left:${t}%">${t}%</span>`).join("")}</div><div></div></div>`;
+}
+
+function categoryChart() {
+  const max = Math.max(...DATA.categories.map(c => Math.abs(c.amount)), 1);
+  return `<div class="fc">${DATA.categories.map((c, i) => `<div class="row" data-f="cat:${i}" tabindex="0" aria-label="${esc(c.name)}: ${money(c.amount)}">
+    <div class="name">${esc(c.name)}<small>${c.count} lines</small></div>
+    <div class="ftrack"><i class="fill" style="width:${(Math.abs(c.amount) / max * 100).toFixed(1)}%;--c:${c.name === DATA.uncategorized ? "var(--me)" : c.amount >= 0 ? "var(--good)" : "var(--ink-2)"}"></i></div>
+    <div class="val num">${money(c.amount)}</div></div>`).join("")}</div>`;
+}
+
+function attention() {
+  const reasons = {};
+  DATA.txns.filter(t => t.review).forEach(t => { reasons[t.review_reason] = (reasons[t.review_reason] || 0) + 1 });
+  const errs = DATA.findings.filter(f => f.severity === "error");
+  const items = [
+    ...Object.entries(reasons).map(([r, n]) => `<li><span class="pill warn">review</span> ${n} line(s): ${esc(r)}</li>`),
+    ...errs.map(f => `<li><span class="pill bad">${esc(f.kind)}</span> <span class="mono">${esc(f.rules.join(" / "))}</span></li>`),
+    ...DATA.suggestions.slice(0, 4).map(s => `<li><span class="pill flat">no rule</span> ${esc(s.display)}: ${s.count} line(s), <span class="num">${money(s.total)}</span></li>`)
+  ];
+  return `<section class="card panel-card solid-read"><h2>Needs attention</h2>${items.length ? `<ul class="todo">${items.join("")}</ul>` : `<p class="note">Nothing flagged.</p>`}
+    <p class="hint">Details in the Rule lint, Transactions and Suggest views.</p></section>`;
+}
+
+function overview() {
+  const conflicts = DATA.findings.filter(f => f.kind === "conflict").length;
+  const shadowed = DATA.findings.filter(f => f.kind === "shadowed").length;
+  const dead = DATA.findings.filter(f => f.kind === "dead" || f.kind === "unsatisfiable").length;
+  return `<div class="head"><div><h1>${esc(DATA.title)}</h1>
+    <p class="sub">${C.transactions} bank lines from ${DATA.accounts.length} accounts, ${esc(DATA.period)}, run through ${DATA.n_rules} rules. ${C.categorized} lines got a category, split or transfer; ${C.review} are flagged for review.</p></div><span class="tag" data-tip="version" tabindex="0">rules ${esc(DATA.ruleset_version)}</span></div>
+  <div class="tiles">
+    ${tile("Lines categorized", pct(C.pct_transactions), `<span class="pill ${C.pct_transactions >= 90 ? "good" : "warn"}">${C.categorized} of ${C.transactions}</span>`, "", "cov")}
+    ${tile("Dollars categorized", pct(C.pct_amount), `<span class="note num">${money(C.categorized_abs)} of ${money(C.total_abs)}</span>`, "solid", "dollars")}
+    ${tile("Rule conflicts", conflicts, `<span class="pill ${conflicts ? "bad" : "good"}">${conflicts ? "same priority, different action" : "none"}</span>`, "", "conflict")}
+    ${tile("Shadowed / dead", `${shadowed}<small> / ${dead}</small>`, `<span class="pill ${shadowed ? "warn" : "good"}">rules that never fire</span>`, "", "shadow")}
+  </div>
+  <div class="grid2">
+    <div class="stack">
+    <section class="card panel-card"><div class="row-head"><h2>Coverage by account ${info("acct")}</h2>
+      <div class="legend"><span><i class="sw" style="--c:var(--good)"></i>$ categorized</span><span><i class="tk"></i>lines categorized</span></div></div>
+      ${accountChart()}<p class="hint">Hover or tap a row for detail.</p></section>
+    ${attention()}
+    </div>
+    <section class="card panel-card"><div class="row-head"><h2>Where the money went</h2><div class="legend"><span><i class="sw" style="--c:var(--ink-2)"></i>out</span><span><i class="sw" style="--c:var(--good)"></i>in</span><span><i class="sw" style="--c:var(--me)"></i>uncategorized</span></div></div>
+      ${categoryChart()}</section>
+  </div>`;
+}
+
+const SEV = {error: "bad", warning: "warn", info: "flat"};
+function rulesView() {
+  const f = DATA.findings;
+  const findings = f.length ? `<div class="findings">${f.map(x => `<div class="card finding solid-read">
+      <span class="pill ${SEV[x.severity]}">${esc(x.severity)}</span><span class="kind"><b>${esc(x.kind)}</b> <span class="muted mono">${esc(x.rules.join(" / "))}</span></span>
+      <p class="msg">${esc(x.message)}</p><span class="meta">basis: ${esc(x.basis)}${x.count ? `, ${x.count} sample line(s)` : ""}</span></div>`).join("")}</div>`
+    : `<div class="empty">No conflicts, shadowed or dead rules.</div>`;
+  return `<div class="head"><div><h1>Rule lint</h1><p class="sub">Conflicts and shadowing are checked two ways: proved from the rule text (structural) and observed on this sample. A rule can show up in both.</p></div><span class="tag">${f.length} findings</span></div>
+  <section class="card panel-card"><div class="row-head"><h2>Findings ${info("basis")}</h2>
+    <div class="legend"><span>${info("conflict")} conflict</span><span>${info("shadow")} shadowed</span><span>${info("dead")} dead</span></div></div>${findings}</section>
+  <section class="card panel-card solid-read"><h2>Rules in evaluation order ${info("version")}</h2><div class="scroll"><table><thead><tr><th>Rule</th><th class="n">Priority</th><th>When</th><th>Then</th><th class="n">Matched</th><th class="n">Fired</th><th class="n">$ fired</th><th>Status</th></tr></thead>
+    <tbody>${DATA.rules.map(r => `<tr><td class="mono">${esc(r.id)}<br><span class="muted">${esc(r.version)}</span></td><td class="n num">${r.priority}</td><td class="wrap">${esc(r.when)}</td><td class="wrap">${esc(r.then)}</td><td class="n num">${r.matched}</td><td class="n num">${r.fired}</td><td class="n num">${money(r.fired_amount)}</td><td><span class="pill ${r.status === "ok" ? "good" : r.status === "conflict" || r.status === "unsatisfiable" ? "bad" : r.status === "shadowed" ? "warn" : "flat"}">${esc(r.status)}</span></td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+let txFilter = "all", txQuery = "";
+function txRows() {
+  const q = txQuery.trim().toUpperCase();
+  const rows = DATA.txns.filter(t => (txFilter === "all" || (txFilter === "uncat" && !t.categorized) || (txFilter === "review" && t.review) || (txFilter === "split" && t.split.length > 1))
+    && (!q || (t.payee + " " + t.desc + " " + t.category + " " + (t.rule || "")).toUpperCase().includes(q)));
+  const shown = rows.slice(0, 250);
+  return `<div class="scroll"><table><thead><tr><th>Date</th><th>Account</th><th>Payee</th><th class="n">Amount</th><th>Category</th><th>Rule</th><th>Flags</th></tr></thead><tbody>${shown.map(t => `<tr>
+    <td class="num">${esc(t.date)}</td><td>${esc(t.account)}</td><td class="wrap">${esc(t.payee)}<br><span class="muted mono">${esc(t.desc)}</span></td>
+    <td class="n num">${money(t.amount)}</td><td class="wrap">${t.categorized ? (t.split.length > 1 ? t.split.map(s => `${esc(s[0])} <span class="num muted">${money(s[1])}</span>`).join("<br>") : esc(t.category)) : `<span class="pill bad">uncategorized</span>`}</td>
+    <td class="mono">${esc(t.rule || "")}</td><td>${t.review ? `<span class="pill warn" title="${esc(t.review_reason)}">review</span>` : ""}${t.transfer ? ` <span class="pill flat">transfer</span>` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No lines match.</td></tr>`}</tbody></table></div>
+    <p class="hint">${rows.length} matching line(s)${rows.length > shown.length ? `, first ${shown.length} shown` : ""}.</p>`;
+}
+function transactions() {
+  const btn = (k, l) => `<button type="button" data-filter="${k}" aria-pressed="${txFilter === k}">${l}</button>`;
+  return `<div class="head"><div><h1>Transactions</h1><p class="sub">Every line with the rule that categorized it. Search payee, description, category or rule id.</p></div><span class="tag">${DATA.txns.length} lines</span></div>
+  <section class="card panel-card solid-read"><div class="toolbar"><input type="search" id="txq" placeholder="Search payee, category, rule" aria-label="Search transactions" value="${esc(txQuery)}">
+    <div class="seg" role="group" aria-label="Filter">${btn("all", "All")}${btn("uncat", "Uncategorized")}${btn("review", "Review")}${btn("split", "Splits")}</div></div>
+    <div id="txbody">${txRows()}</div></section>`;
+}
+
+function suggestView() {
+  const s = DATA.suggestions;
+  return `<div class="head"><div><h1>Uncategorized payees</h1><p class="sub">The payees with the most uncategorized lines, each with a starter rule you can paste into the rules file.</p></div><span class="tag">top ${s.length}</span></div>
+  ${s.length ? `<div class="grid2">${s.map((x, i) => `<section class="card panel-card solid-read"><div class="row-head"><h2>${esc(x.display)} ${i === 0 ? info("suggest") : ""}</h2><span class="pill flat num">${x.count} lines, ${money(x.total)}</span></div>
+     <p class="note">Example: <span class="mono">${esc(x.example)}</span><br>Guess: <b>${esc(x.suggested_category)}</b>, ${esc(x.reason)}.</p>
+     <pre id="sg${i}">${esc(x.toml)}</pre><p class="hint"><button type="button" class="copy" data-copy="sg${i}">Copy rule</button></p></section>`).join("")}</div>`
+    : `<section class="card panel-card"><div class="empty">Every line is categorized.</div></section>`}`;
+}
+
+function diffView() {
+  const d = DATA.diff;
+  if (!d) return `<div class="head"><div><h1>Rule change diff</h1><p class="sub">Run <span class="mono">bank-rules diff --old OLD.toml --new NEW.toml</span> with <span class="mono">--html</span> to fill this view.</p></div></div>`;
+  const accts = Object.entries(d.by_account);
+  return `<div class="head"><div><h1>What the new rules would change</h1><p class="sub">${d.changed} of ${d.transactions} lines change outcome. ${d.attribution_only} more keep the same outcome under a different rule or rule version. Added: ${esc(d.added_rules.join(", ") || "none")}. Removed: ${esc(d.removed_rules.join(", ") || "none")}. Changed: ${esc(d.modified_rules.join(", ") || "none")}.</p></div><span class="tag">${esc(d.old_version)} to ${esc(d.new_version)}</span></div>
+  <div class="grid2">${accts.map(([name, a]) => `<section class="card panel-card solid-read"><div class="row-head"><h2>${esc(name)} ${info("diff")}</h2><span class="pill warn num">${a.changed} lines, ${money(a.moved_abs)} moved</span></div>
+    <table><thead><tr><th>Category</th><th class="n">Net change (feed sign)</th></tr></thead><tbody>${Object.entries(a.category_delta).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n num">${Number(v) > 0 ? "+" : ""}${money(v)}</td></tr>`).join("")}</tbody></table></section>`).join("")}</div>
+  <section class="card panel-card solid-read"><h2>Changed lines</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Account</th><th>Payee</th><th class="n">Amount</th><th>Old</th><th>New</th></tr></thead><tbody>
+    ${d.changes.slice(0, 150).map(c => `<tr><td class="num">${esc(c.date)}</td><td>${esc(c.account)}</td><td>${esc(c.payee)}</td><td class="n num">${money(c.amount)}</td>
+    <td class="wrap">${c.old.categorized ? esc(c.old.category) : `<span class="muted">uncategorized</span>`}<br><span class="muted mono">${esc(c.old.rule_id || "")}</span></td>
+    <td class="wrap">${c.new.categorized ? esc(c.new.category) : `<span class="muted">uncategorized</span>`}<br><span class="muted mono">${esc(c.new.rule_id || "")}</span></td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+/* Tooltips: hover with a mouse, focus with a keyboard, tap on a phone */
+function rowTip(key) {
+  const [kind, i] = key.split(":");
+  if (kind === "acct") { const a = DATA.accounts[+i];
+    return `<span class="t">${esc(a.name)}</span><div class="r"><span>Lines categorized</span><span class="v">${a.categorized} of ${a.transactions}</span></div><div class="r"><span>Dollars categorized</span><span class="v">${money(a.categorized_abs)}</span></div><div class="r"><span>All dollars</span><span class="v">${money(a.total_abs)}</span></div>` }
+  const c = DATA.categories[+i];
+  return `<span class="t">${esc(c.name)}</span><div class="r"><span>Net amount</span><span class="v">${money(c.amount)}</span></div><div class="r"><span>Lines</span><span class="v">${c.count}</span></div>${c.name === DATA.uncategorized ? "<hr>No rule gave these lines a category. See the Suggest view." : ""}`;
+}
+const SEL = "[data-tip],[data-f]";
+let tipFor = null;
+function showTip(el) {
+  const html = el.dataset.tip ? TIPS[el.dataset.tip] || "" : el.dataset.f ? rowTip(el.dataset.f) : "";
+  if (!html) return hideTip();
+  tipFor = el; tip.innerHTML = html; tip.classList.add("on");
+  const r = (el.classList.contains("row") ? el.querySelector(".ftrack") : el).getBoundingClientRect();
+  const t = tip.getBoundingClientRect(), pad = 12;
+  const left = Math.max(pad, Math.min(r.left + r.width / 2 - t.width / 2, innerWidth - t.width - pad));
+  let top = r.top - t.height - 10;
+  if (top < pad) top = Math.min(r.bottom + 10, innerHeight - t.height - pad);
+  tip.style.left = left + "px"; tip.style.top = Math.max(pad, top) + "px";
+}
+function hideTip() { tipFor = null; tip.classList.remove("on") }
+document.addEventListener("pointerover", e => {
+  if (e.pointerType !== "mouse") return;
+  const el = e.target.closest(SEL);
+  if (el && el !== tipFor) showTip(el); else if (!el && tipFor) hideTip();
+});
+document.addEventListener("pointerleave", hideTip);
+document.addEventListener("click", e => {
+  const copyBtn = e.target.closest("[data-copy]");
+  if (copyBtn) {
+    const text = document.getElementById(copyBtn.dataset.copy).textContent;
+    const done = () => { copyBtn.textContent = "Copied"; copyBtn.classList.add("done"); setTimeout(() => { copyBtn.textContent = "Copy rule"; copyBtn.classList.remove("done") }, 1400) };
+    const fallback = () => { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy") } catch (_) {} ta.remove(); done() };
+    try { navigator.clipboard.writeText(text).then(done, fallback) } catch (_) { fallback() }
+    return;
+  }
+  const f = e.target.closest("[data-filter]");
+  if (f) { txFilter = f.dataset.filter; document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", b === f)); document.getElementById("txbody").innerHTML = txRows(); return }
+  const el = e.target.closest(SEL);
+  if (el) { el === tipFor && e.pointerType !== "mouse" ? hideTip() : showTip(el) } else hideTip();
+});
+document.addEventListener("input", e => { if (e.target.id === "txq") { txQuery = e.target.value; document.getElementById("txbody").innerHTML = txRows() } });
+document.addEventListener("focusin", e => { const el = e.target.closest(SEL); if (el && e.target === el) showTip(el) });
+document.addEventListener("focusout", hideTip);
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip() });
+addEventListener("scroll", hideTip, {passive: true});
+addEventListener("resize", hideTip);
+
+/* Theme: ?theme=dark|light, then the toggle; default follows the system */
+const themeBtn = document.getElementById("themeBtn");
+const SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
+const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+function paintThemeBtn() { themeBtn.innerHTML = isDark() ? `${SUN}<span>Light</span>` : `${MOON}<span>Dark</span>` }
+try { const t = new URLSearchParams(location.search).get("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t } catch (_) {}
+themeBtn.addEventListener("click", () => { document.documentElement.dataset.theme = isDark() ? "light" : "dark"; paintThemeBtn() });
+paintThemeBtn();
+
+document.getElementById("headline").textContent = DATA.headline;
+document.getElementById("datachip").textContent = DATA.chip;
+
+const VIEWS = {overview: [overview, "Overview"], rules: [rulesView, "Rule lint"], transactions: [transactions, "Transactions"], suggest: [suggestView, "Suggest"], diff: [diffView, "Diff"]};
+const dock = document.getElementById("dock");
+dock.innerHTML = Object.entries(VIEWS).filter(([k]) => k !== "diff" || DATA.diff).map(([k, v]) => `<button type="button" data-view="${k}">${v[1]}</button>`).join("");
+let current = "overview";
+function show(name, keepHash) {
+  hideTip();
+  current = VIEWS[name] ? name : "overview";
+  stage.innerHTML = `<div class="view">${VIEWS[current][0]()}</div>`;
+  dock.querySelectorAll("button").forEach(b => b.dataset.view === current ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (!keepHash) { try { history.replaceState(null, "", location.search + "#" + current) } catch (_) {} scrollTo({top: 0}) }
+}
+dock.querySelectorAll("button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+addEventListener("hashchange", () => show(location.hash.slice(1), true));
+show(location.hash.slice(1), true);
+</script>
+</body>
+</html>

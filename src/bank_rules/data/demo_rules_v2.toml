@@ -1,0 +1,148 @@
+# Demo rules, version 2: the lint findings from version 1 fixed, plus new rules.
+# Every merchant here is invented.
+# Priority: higher runs first; ties run in file order. First match wins.
+
+[settings]
+uncategorized_account = "Uncategorized"
+transfer_account = "Transfers in transit"
+
+[aliases]
+"PXLFORGE" = "PIXELFORGE SOFTWARE"
+
+[csv]
+date = "Posted Date"
+date_format = "%m/%d/%Y"
+account_name = "Operating Checking"
+
+[[rules]]
+id = "client-payments"
+name = "Client receipts by ACH"
+priority = 90
+when = { all = [ { payee_in = ["BLUEJAY STUDIO", "ORCHARD LANE DESIGN"] }, { sign = "credit" } ] }
+then = { category = "4000 Design Revenue", class = "Client work" }
+
+[[rules]]
+id = "owner-transfer-savings"
+priority = 90
+when = { all = [ { description_contains = "TRANSFER TO SAVINGS" } ] }
+then = { transfer = true, transfer_account = "1020 Reserve Savings" }
+
+[[rules]]
+id = "card-payment"
+priority = 90
+when = { any = [ { description_contains = "PAYMENT TO BUSINESS CARD" }, { description_contains = "PAYMENT THANK YOU" } ] }
+then = { transfer = true, transfer_account = "2100 Business Card Payable" }
+
+[[rules]]
+id = "rent"
+priority = 80
+when = { all = [ { payee_contains = "HARBORVIEW PROPERTIES" }, { day_of_month_between = [1, 5] } ] }
+then = { category = "6200 Rent", location = "Riverton studio" }
+
+[[rules]]
+id = "loan-payment"
+name = "Equipment loan: fixed interest, rest is principal"
+priority = 80
+when = { payee_contains = "CEDAR BANK LOAN" }
+then = { split = [ { category = "7100 Interest Expense", amount = 112.50 }, { category = "2600 Equipment Loan", remainder = true } ] }
+
+[[rules]]
+id = "utilities-shared"
+name = "Electric bill shared between studio and print room"
+priority = 80
+when = { payee_contains = "LUMEN ELECTRIC" }
+then = { split = [ { category = "6300 Utilities", percent = 70, class = "Studio" }, { category = "6300 Utilities", percent = 30, class = "Print room" } ] }
+
+[[rules]]
+id = "coffee"
+priority = 70
+when = { all = [ { payee_contains = "BREWHAUS" }, { sign = "debit" } ] }
+then = { category = "6410 Meals: Coffee", class = "Admin" }
+
+[[rules]]
+id = "software"
+priority = 70
+when = { payee_is = "PIXELFORGE SOFTWARE" }
+then = { category = "6610 Software Subscriptions", tags = ["subscription"] }
+
+[[rules]]
+id = "hosting"
+priority = 70
+when = { payee_contains = "CLOUDNINE" }
+then = { category = "6600 Software", tags = ["subscription"] }
+
+[[rules]]
+id = "office-supplies"
+priority = 60
+when = { payee_contains = "STAPLEX" }
+then = { category = "6100 Office Supplies" }
+
+# Fixed: now runs before office-supplies.
+[[rules]]
+id = "staplex-equipment"
+priority = 65
+when = { all = [ { payee_contains = "STAPLEX OFFICE" }, { amount_lte = -500 } ] }
+then = { category = "1500 Equipment", review = true, review_reason = "Capitalize?" }
+
+[[rules]]
+id = "hardware"
+priority = 60
+when = { payee_contains = "HOLLOWAY HARDWARE" }
+then = { category = "6150 Repairs and Maintenance" }
+
+# Fixed: below hardware, so Holloway always goes to repairs.
+[[rules]]
+id = "large-checking-purchase"
+priority = 55
+when = { all = [ { account_equals = "Operating Checking" }, { amount_lte = -500 }, { description_contains = "PURCHASE" } ] }
+then = { category = "1500 Equipment", review = true, review_reason = "Large card purchase on checking" }
+
+# Fixed: fuel-generic removed; quickfuel stands alone.
+[[rules]]
+id = "quickfuel"
+priority = 50
+when = { payee_equals = "QUICKFUEL" }
+then = { category = "6510 Vehicle: Fuel" }
+
+[[rules]]
+id = "insurance"
+priority = 50
+when = { payee_contains = "HARBOR LIGHT INSURANCE" }
+then = { category = "6700 Insurance" }
+
+[[rules]]
+id = "bank-fees"
+priority = 50
+when = { any = [ { description_contains = "SERVICE FEE" }, { description_contains = "WIRE FEE" } ] }
+then = { category = "6900 Bank Fees" }
+
+[[rules]]
+id = "rideshare"
+priority = 50
+when = { payee_contains = "METROCAB" }
+then = { category = "6520 Travel: Local", class = "Client work" }
+
+[[rules]]
+id = "client-catering"
+priority = 50
+when = { all = [ { payee_contains = "GREENLEAF CATERING" }, { sign = "debit" } ] }
+then = { category = "6420 Meals: Client", class = "Client work" }
+
+[[rules]]
+id = "phone"
+priority = 50
+when = { payee_contains = "TRUEWAVE" }
+then = { category = "6310 Telephone" }
+
+[[rules]]
+id = "payroll"
+priority = 50
+when = { all = [ { payee_contains = "PAYDAY PAYROLL" }, { sign = "debit" } ] }
+then = { category = "6000 Payroll", class = "Admin" }
+
+[[rules]]
+id = "large-unknown"
+name = "Flag any large outflow nothing else caught"
+priority = 1
+when = { amount_lte = -1000 }
+then = { review = true, review_reason = "Large outflow with no rule" }
