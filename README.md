@@ -310,6 +310,7 @@ is published there yet.
 
 - [receipt-cat](https://github.com/chasebuilds/receipt-cat): bank and card transaction categorizer without an LLM
 - [ledger-recon](https://github.com/chasebuilds/ledger-recon): bank statement vs ledger reconciliation
+- [nacha-lint](https://github.com/chasebuilds/nacha-lint): ACH file validator
 
 ## License
 
